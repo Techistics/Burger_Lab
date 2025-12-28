@@ -34,7 +34,7 @@ export default function Hero() {
   useEffect(() => {
     const interval = setInterval(() => {
       setCurrentIndex((prev) => (prev + 1) % slides.length);
-    }, 2000); 
+    }, 4000); 
 
     return () => clearInterval(interval);
   }, []);
@@ -76,19 +76,19 @@ export default function Hero() {
       {/* Left Arrow */}
       <button
         onClick={goToPrevious}
-        className="absolute left-4 top-1/2 -translate-y-1/2 bg-white/20 backdrop-blur-sm hover:bg-white/40 text-white p-3 rounded-full transition-all duration-200 group"
+        className="absolute left-4 top-1/2 -translate-y-1/2 bg-red-700 backdrop-blur-sm hover:bg-white/40 text-white p-1 rounded-full transition-all duration-200 group"
         aria-label="Previous slide"
       >
-        <ChevronLeft className="w-6 h-6 group-hover:scale-110 transition-transform" />
+        <ChevronLeft className="w-3 h-3 group-hover:scale-110 transition-transform cursor-pointer" />
       </button>
 
       {/* Right Arrow */}
       <button
         onClick={goToNext}
-        className="absolute right-4 top-1/2 -translate-y-1/2 bg-white/20 backdrop-blur-sm hover:bg-white/40 text-white p-3 rounded-full transition-all duration-200 group"
+        className="absolute right-4 top-1/2 -translate-y-1/2 bg-red-700 backdrop-blur-sm hover:bg-white/40 text-white p-1 rounded-full transition-all duration-200 group"
         aria-label="Next slide"
       >
-        <ChevronRight className="w-6 h-6 group-hover:scale-110 transition-transform" />
+        <ChevronRight className="w-3 h-3 group-hover:scale-110 transition-transform cursor-pointer" />
       </button>
 
       {/* Dots Indicator */}
