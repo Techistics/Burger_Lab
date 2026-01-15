@@ -12,7 +12,6 @@ const page = () => {
       <Hero/>
       <ProductsCard/>
       <OfferCards/>
-      <Footer/>
     </div>
   )
 }

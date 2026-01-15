@@ -1,8 +1,8 @@
-// app/api/categories/route.ts
 import { NextRequest, NextResponse } from 'next/server';
-import { db } from '@/db'; // your Drizzle client
+import { db } from '@/db';
 import { categories } from '@/db/schema/categories';
 import { eq } from 'drizzle-orm';
+export const revalidate = 60;
 
 export async function GET() {
   try {
