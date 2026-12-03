@@ -5,11 +5,12 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       {
         protocol: "https",
-        hostname: "www.kfcpakistan.com",
+        hostname: "res.cloudinary.com",
+        port: "",
+        pathname: "/**", // allow all paths under Cloudinary
       },
     ],
   },
 };
-
 
 export default nextConfig;
