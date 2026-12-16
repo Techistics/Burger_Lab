@@ -1,17 +1,38 @@
-// app/api/products/route.ts
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
 import { products } from '@/db/schema/products';
-import { product_categories } from '@/db/schema/product_categories';
 import { eq } from 'drizzle-orm';
 
-export async function GET() {
-  try {
-    const allProducts = await db
-      .select()
-      .from(products);
+// Cache for 60 seconds
+export const revalidate = 60;
 
-    return NextResponse.json(allProducts);
+export async function GET(req: NextRequest) {
+  try {
+    const { searchParams } = new URL(req.url);
+    const categoryId = searchParams.get('category');
+
+    // Optimization: Select only necessary fields for the product list
+    const selectFields = {
+      id: products.id,
+      name: products.name,
+      description: products.description,
+      price: products.price,
+      image_url: products.image_url,
+    };
+
+    let query;
+    
+    if (categoryId) {
+      query = db
+        .select(selectFields)
+        .from(products)
+        .where(eq(products.category_id, Number(categoryId)));
+    } else {
+      query = db.select(selectFields).from(products);
+    }
+
+    const productList = await query;
+    return NextResponse.json(productList);
   } catch (err) {
     console.error(err);
     return NextResponse.json({ error: 'Failed to fetch products' }, { status: 500 });
@@ -26,11 +47,8 @@ export async function POST(req: NextRequest) {
       description,
       price,
       image_url,
-      stock,
-      is_featured,
-      is_hot_selling,
-      is_night_deal,
-      category_ids, // array of category ids
+      category_id,
+      attributes,
     } = await req.json();
 
     if (!name || !slug || !price) {
@@ -44,23 +62,9 @@ export async function POST(req: NextRequest) {
       description,
       price,
       image_url,
-      stock,
-      is_featured: !!is_featured,
-      is_hot_selling: !!is_hot_selling,
-      is_night_deal: !!is_night_deal,
+      category_id,
+      attributes,
     }).returning();
-
-    const productId = newProduct[0].id;
-
-    // Link product to categories
-    if (category_ids && Array.isArray(category_ids)) {
-      await db.insert(product_categories).values(
-        category_ids.map((catId: number) => ({
-          product_id: productId,
-          category_id: catId,
-        }))
-      );
-    }
 
     return NextResponse.json(newProduct[0]);
   } catch (err) {
@@ -78,11 +82,8 @@ export async function PATCH(req: NextRequest) {
       description,
       price,
       image_url,
-      stock,
-      is_featured,
-      is_hot_selling,
-      is_night_deal,
-      category_ids, // array of category ids
+      category_id,
+      attributes,
     } = await req.json();
 
     if (!id) return NextResponse.json({ error: 'Product ID is required' }, { status: 400 });
@@ -95,28 +96,12 @@ export async function PATCH(req: NextRequest) {
         description,
         price,
         image_url,
-        stock,
-        is_featured: !!is_featured,
-        is_hot_selling: !!is_hot_selling,
-        is_night_deal: !!is_night_deal,
+        category_id,
+        attributes,
+        updated_at: new Date(),
       })
       .where(eq(products.id, id))
       .returning();
-
-    // Update categories
-    if (category_ids && Array.isArray(category_ids)) {
-      // First delete old links
-      await db.delete(product_categories)
-        .where(eq(product_categories.product_id, id));
-
-      // Then insert new links
-      await db.insert(product_categories).values(
-        category_ids.map((catId: number) => ({
-          product_id: id,
-          category_id: catId,
-        }))
-      );
-    }
 
     return NextResponse.json(updated[0]);
   } catch (err) {

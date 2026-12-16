@@ -1,6 +1,7 @@
 import Footer from '@/components/Footer'
 import Hero from '@/components/Hero'
-import HeroCarousel from '@/components/Hero_Items'
+import OfferCards from '@/components/OfferCards'
+import ProductsCard from '@/components/ProductsCard'
 import Navbar from '@/components/navbar'
 import React from 'react'
 
@@ -9,8 +10,8 @@ const page = () => {
     <div>
       <Navbar/>
       <Hero/>
-      <HeroCarousel/>
-      <Footer/>
+      <ProductsCard/>
+      <OfferCards/>
     </div>
   )
 }
